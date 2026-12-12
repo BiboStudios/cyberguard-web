@@ -7,6 +7,7 @@ import NotificationDrawer from './components/NotificationDrawer';
 import AIAssistantModal from './components/AIAssistantModal';
 import TwoFactorModal from './components/TwoFactorModal';
 import SessionLockModal from './components/SessionLockModal';
+import AdminLoginGate from './components/AdminLoginGate';
 
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -31,6 +32,8 @@ import {
   setAutoLockEnabled,
   recordAuditLog,
   updateSessionActivity,
+  getAdminSession,
+  setAdminSession,
 } from './utils/storage';
 
 const INACTIVITY_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes
@@ -58,6 +61,7 @@ export default function App() {
   // Session Auto-Lock state
   const [autoLockEnabled, setAutoLockState] = useState(true);
   const [isSessionLocked, setIsSessionLocked] = useState(false);
+  const [isAdminAuth, setIsAdminAuth] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -71,6 +75,7 @@ export default function App() {
       setTransactions(getTransactions());
       setNotifications(getNotifications());
       setAutoLockState(getAutoLockEnabled());
+      setIsAdminAuth(getAdminSession());
       setReady(true);
     })();
   }, []);
@@ -228,17 +233,38 @@ export default function App() {
       {/* ADMIN PANEL VIEW */}
       {viewMode === 'admin' ? (
         <div className="w-full max-w-5xl rounded-none md:rounded-[28px] overflow-hidden shadow-xl border border-slate-200/80 bg-[#F8FAFC]">
-          <AdminPanel
-            plans={plans}
-            onPlansChange={setPlans}
-            transactions={transactions}
-            onTransactionsChange={setTransactions}
-            onBackToUser={() => setViewMode('user')}
-          />
+          {isAdminAuth ? (
+            <AdminPanel
+              plans={plans}
+              onPlansChange={setPlans}
+              transactions={transactions}
+              onTransactionsChange={setTransactions}
+              onBackToUser={() => setViewMode('user')}
+              onAdminLogout={() => {
+                setAdminSession(false);
+                setIsAdminAuth(false);
+                recordAuditLog({
+                  type: 'Admin Çıxış Etdi',
+                  severity: 'info',
+                  userEmail: 'admin@cyberguard.az',
+                  userName: 'BiboStudios',
+                  details: 'Administrator Admin Paneldən çıxış etdi.',
+                });
+              }}
+            />
+          ) : (
+            <AdminLoginGate
+              onAuthenticated={() => {
+                setAdminSession(true);
+                setIsAdminAuth(true);
+              }}
+              onBackToUser={() => setViewMode('user')}
+            />
+          )}
         </div>
       ) : (
         /* MOBILE VIEWPORT FRAME ON DESKTOP, FULL-SCREEN ON MOBILE */
-        <div className="relative w-full min-h-screen md:min-h-0 md:w-[410px] md:h-[820px] bg-[#F8FAFC] md:rounded-[38px] md:border-[8px] md:border-slate-900 md:shadow-2xl flex flex-col overflow-hidden">
+        <div className="relative w-full min-h-screen md:min-h-0 md:w-[410px] md:h-[750px] md:max-h-[calc(100vh-105px)] bg-[#F8FAFC] md:rounded-[38px] md:border-[8px] md:border-slate-900 md:shadow-2xl flex flex-col overflow-hidden">
           {!currentUser ? (
             <div className="flex-1 overflow-y-auto no-scrollbar">
               {authScreen === 'login' ? (

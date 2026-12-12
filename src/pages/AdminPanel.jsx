@@ -11,6 +11,7 @@ import {
   Sliders,
   Activity,
   ArrowLeft,
+  LogOut,
 } from 'lucide-react';
 import {
   getUsers,
@@ -28,6 +29,7 @@ export default function AdminPanel({
   transactions,
   onTransactionsChange,
   onBackToUser,
+  onAdminLogout,
 }) {
   const [activeTab, setActiveTab] = useState('finance'); // 'finance' | 'security'
   const [users, setUsers] = useState([]);
@@ -121,16 +123,28 @@ export default function AdminPanel({
             Real-vaxt maliyyə, tarif və kiber-təhlükəsizlik monitorinqi
           </p>
         </div>
-        {onBackToUser && (
-          <button
-            type="button"
-            onClick={onBackToUser}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>İstifadəçi Görünüşü</span>
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {onBackToUser && (
+            <button
+              type="button"
+              onClick={onBackToUser}
+              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>İstifadəçi Görünüşü</span>
+            </button>
+          )}
+          {onAdminLogout && (
+            <button
+              type="button"
+              onClick={onAdminLogout}
+              className="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#EF4444] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Admin Çıxış</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* KPI Cards */}

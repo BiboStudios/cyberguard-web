@@ -9,7 +9,12 @@ const KEYS = {
   TRANSACTIONS: 'cyberguard_transactions',
   NOTIFICATIONS: 'cyberguard_notifications',
   AUTO_LOCK: 'cyberguard_autolock',
+  ADMIN_SESSION: 'cyberguard_admin_session',
 };
+
+export const ADMIN_USERNAME = 'BiboStudios';
+export const ADMIN_PASSWORD_HASH =
+  'df11c68b2c2e4ac8f1bedf9530d90ad60631b5bc10f8cb479c80de280bc059ff';
 
 export const MAX_LOGIN_ATTEMPTS = 5;
 export const LOCKOUT_DURATION_MS = 60 * 1000; // 60 seconds
@@ -391,4 +396,25 @@ export function getAutoLockEnabled() {
 
 export function setAutoLockEnabled(enabled) {
   safeSet(KEYS.AUTO_LOCK, Boolean(enabled));
+}
+
+// Admin Session (stored in sessionStorage for stricter isolation)
+export function getAdminSession() {
+  try {
+    return sessionStorage.getItem(KEYS.ADMIN_SESSION) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function setAdminSession(active) {
+  try {
+    if (active) {
+      sessionStorage.setItem(KEYS.ADMIN_SESSION, 'true');
+    } else {
+      sessionStorage.removeItem(KEYS.ADMIN_SESSION);
+    }
+  } catch {
+    // ignore storage errors
+  }
 }
